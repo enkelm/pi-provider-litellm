@@ -24,6 +24,10 @@
   "files": {
     "includes": [
       "src/**/*.ts",
+      "roam/**/*.ts",
+      "roam/**/*.tsx",
+      "roam-tests/**/*.ts",
+      "roam-tests/**/*.tsx",
       "tests/**/*.ts",
       "scripts/**/*.ts",
       "!**/.worktrees",

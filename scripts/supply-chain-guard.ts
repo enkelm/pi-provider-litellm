@@ -89,11 +89,31 @@ export const allowedSourceModules = [
   "types",
 ];
 
+export const allowedRoamFiles = [
+  "CHANGELOG.md",
+  "README.md",
+  "config-value.ts",
+  "contract.ts",
+  "messages.ts",
+  "own.node.ts",
+  "own.ts",
+  "plugin.json",
+  "plugin.ts",
+  "server.ts",
+  "store.ts",
+  "web.module.css",
+  "web.tsx",
+  "worker.ts",
+];
+
+const escapedRoamFiles = allowedRoamFiles.map((file) => file.replaceAll(".", "\\."));
+
 const allowedPackageFiles = [
   /^package\.json$/,
   /^README\.md$/,
   /^LICENSE$/,
   new RegExp(`^src/(?:${allowedSourceModules.join("|")})\\.ts$`),
+  new RegExp(`^roam/(?:${escapedRoamFiles.join("|")})$`),
 ];
 
 export interface SupplyChainGuardOptions {
@@ -228,6 +248,11 @@ function checkRequiredPackageFiles(files: string[], errors: string[]): void {
   for (const module of allowedSourceModules) {
     if (!present.has(`src/${module}.ts`)) {
       errors.push(`npm package: required published file src/${module}.ts is missing`);
+    }
+  }
+  for (const file of allowedRoamFiles) {
+    if (!present.has(`roam/${file}`)) {
+      errors.push(`npm package: required published file roam/${file} is missing`);
     }
   }
 }

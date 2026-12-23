@@ -22,9 +22,18 @@
   ],
   "files": [
     "src",
+    "roam",
     "README.md",
     "LICENSE"
   ],
+  "exports": {
+    "./roam/contract": "./roam/contract.ts"
+  },
+  "chord": {
+    "plugins": [
+      "roam"
+    ]
+  },
   "pi": {
     "extensions": [
       "./src/index.ts"
@@ -36,6 +45,9 @@
     "build": "tsgo -p tsconfig.build.json",
     "dev": "tsgo -p tsconfig.build.json --watch --preserveWatchOutput",
     "typecheck": "tsgo --noEmit",
+    "typecheck:roam": "tsgo -p tsconfig.roam.json --noEmit",
+    "test:roam": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 \"roam-tests/*.test.ts\"",
+    "test:roam:page": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/page --test --test-timeout=120000 --test-force-exit \"roam-tests/*.test.tsx\"",
     "lint": "biome check --error-on-warnings .",
     "format": "biome check --write .",
     "test": "vitest --run --dir tests",
@@ -49,7 +61,8 @@
   },
   "peerDependencies": {
     "@earendil-works/pi-ai": ">=1.9.1",
-    "@earendil-works/pi-coding-agent": ">=1.9.1"
+    "@earendil-works/pi-coding-agent": ">=1.9.1",
+    "@earendil-works/pi-roam": "^1.10.0"
   },
   "peerDependenciesMeta": {
     "@earendil-works/pi-ai": {
@@ -57,9 +70,13 @@
     },
     "@earendil-works/pi-coding-agent": {
       "optional": true
+    },
+    "@earendil-works/pi-roam": {
+      "optional": true
     }
   },
   "overrides": {
+    "@earendil-works/pi-schema": "1.11.0",
     "basic-ftp": "6.0.1",
     "cross-spawn": "7.1.2",
     "minimatch": "11.0.10",
@@ -69,10 +86,14 @@
     "@biomejs/biome": "^2.4.15",
     "@earendil-works/pi-ai": "^1.9.1",
     "@earendil-works/pi-coding-agent": "^1.9.1",
+    "@earendil-works/pi-roam": "1.11.0",
     "@kitlangton/terminal-control": "1.2.1",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/user-event": "14.6.14",
     "@types/node": "^26.0.0",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "es-module-lexer": "^3.0.2",
+    "jsdom": "31.0.1",
     "tsx": "^4.21.0",
     "typebox": "1.4.9",
     "vitest": "^5.0.0"

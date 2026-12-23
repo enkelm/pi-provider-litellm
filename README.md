@@ -589,6 +589,20 @@ to install it. A PiG native
 provider cannot yet surface image or classifier models, so the port does not publish image generation or decision
 routes.
 
+## Pi Roam
+
+A native [Pi Roam](https://pi.dev) model provider plugin (`balcsida.litellm`) ships in [`roam/`](roam/README.md) and
+reuses the same discovery, protocol, image, classifier, and request-policy core. Install this package directly into a
+running Pi Roam server:
+
+```bash
+pi-roam plugin install npm:pi-provider-litellm
+```
+
+Then configure a proxy in any place's **Settings → + New → Model provider → LiteLLM** (API key stored in Pi Roam
+Secrets, optional owner `$VAR` / `!command` key and dynamic header references, custom headers, and periodic/manual model
+refresh). See [roam/README.md](roam/README.md) for details.
+
 ## Mocked LiteLLM smoke workflow
 
 The `LiteLLM Smoke` GitHub Actions workflow starts VidaiMock and a real LiteLLM proxy on the runner. LiteLLM exposes route-distinct Chat, Responses, native Messages, and mixed-deployment models whose upstreams are served by VidaiMock. The smoke runner discovers those models through LiteLLM, asserts each model's expected API, exercises `/v1/chat/completions`, `/v1/responses`, and `/v1/messages`, verifies the expected `x-litellm-response-cost` behavior, and proves endpoint coverage from captured LiteLLM request logs rather than response text.

@@ -28,6 +28,18 @@
 - Behavior changes to the TypeScript extension need the same change in the Go port, and both test suites stay
   derived from the same Vitest cases and `tests/fixtures`.
 
+## Pi Roam Plugin
+
+- `roam/` holds the Pi Roam plugin (`balcsida.litellm`, declared via `"chord": { "plugins": ["roam"] }` in
+  `package.json`) and `roam-tests/` holds its `node:test` server and page tests.
+- `roam/` shares the host-agnostic discovery, image, classifier, and request-policy core (`src/catalog.ts`,
+  `src/discover-core.ts`, `src/public-catalog-core.ts`, `src/request-policy.ts`) without importing
+  `@earendil-works/pi-ai` directly at runtime (Pi Roam supplies pi-ai via `@earendil-works/pi-roam/v1/server` and
+  `/v1/worker`). Keep `src/discover.ts` and `src/public-catalog.ts` as thin Pi-CLI wrappers registering the default
+  pi-ai catalog.
+- Verify with `npm run typecheck:roam`, `npm run test:roam`, `npm run test:roam:page`, and `npx pi-roam plugin check .`
+  (requires Node `>=26.15.1`, which `.github/workflows/ci.yml`'s `roam` job runs).
+
 ## Commands
 
 - Use `npm ci` when reinstalling dependencies from the lockfile.
@@ -294,9 +306,9 @@
 ## Release And Packaging
 
 - The release workflow is tag-driven for `v*.*.*`; it publishes with `npm publish --access public --provenance` and creates a GitHub release.
-- Local release prep should keep `package.json`, `package-lock.json` and `pig/package.json` versions in sync, build `dist/`, run package checks, and create only local commits/tags unless the user explicitly overrides the no-push rule.
+- Local release prep should keep `package.json`, `package-lock.json`, `pig/package.json`, and `roam/plugin.json` versions in sync, build `dist/`, run package checks, and create only local commits/tags unless the user explicitly overrides the no-push rule.
 - Verify released state with `gh release view <tag>` and `npm view pi-provider-litellm version dist-tags --json` and `npm view pig-provider-litellm version dist-tags --json` after the user pushes the tag, then replace the generated release notes (see Release Notes).
-- The npm package should stay limited to `src`, `README.md`, and `LICENSE`; builds are verification-only. `pig/` publishes separately as `pig-provider-litellm` from the same tag, limited by its `files` list to `extensions` (without its `_test.go` files), `README.md` and `LICENSE`; `scripts/supply-chain-guard.ts` covers only the root package.
+- The npm package should stay limited to `src`, `roam`, `README.md`, and `LICENSE`; builds are verification-only. `pig/` publishes separately as `pig-provider-litellm` from the same tag, limited by its `files` list to `extensions` (without its `_test.go` files), `README.md` and `LICENSE`; `scripts/supply-chain-guard.ts` covers only the root package (including both `src/` and `roam/`).
 - `scripts/supply-chain-guard.ts` rejects install lifecycle scripts, runtime dependencies, non-registry specs, non-registry lockfile URLs, and unexpected package files, and requires every allowlisted source file to ship; update tests before changing that policy.
 
 ## Release Notes

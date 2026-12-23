@@ -96,10 +96,10 @@ describe("pi package compatibility", () => {
     const manifest = JSON.parse(await readFile(join(repoRoot, "package.json"), "utf8")) as PackageManifest;
 
     expect(manifest.pi.extensions).toEqual(["./src/index.ts"]);
-    expect(manifest.files).toEqual(["src", "README.md", "LICENSE"]);
+    expect(manifest.files).toEqual(["src", "roam", "README.md", "LICENSE"]);
     expect(manifest).not.toHaveProperty("main");
     expect(manifest).not.toHaveProperty("types");
-    expect(manifest).not.toHaveProperty("exports");
+    expect(manifest.exports).toEqual({ "./roam/contract": "./roam/contract.ts" });
   });
 
   it("reports when Pi's internal extension loader path changes", async () => {
@@ -327,6 +327,7 @@ describe("pi package compatibility", () => {
     expect(manifest.peerDependenciesMeta).toEqual({
       "@earendil-works/pi-ai": { optional: true },
       "@earendil-works/pi-coding-agent": { optional: true },
+      "@earendil-works/pi-roam": { optional: true },
     });
   });
 

@@ -1,0 +1,26 @@
+.settings {
+  display: flex;
+  flex-direction: column;
+}
+
+.again {
+  margin-top: var(--space-small, 8px);
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+  background-color: var(--color-semantic-warning-fg, #d97706);
+}
+
+.dot[data-ok] {
+  background-color: var(--color-semantic-positive-fg, #16a34a);
+}
+
+.error {
+  color: var(--color-semantic-negative-fg, #dc2626);
+}

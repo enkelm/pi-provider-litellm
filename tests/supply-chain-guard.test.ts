@@ -4,7 +4,12 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-import { allowedSourceModules, checkSupplyChain, parsePackageFiles } from "../scripts/supply-chain-guard.js";
+import {
+  allowedRoamFiles,
+  allowedSourceModules,
+  checkSupplyChain,
+  parsePackageFiles,
+} from "../scripts/supply-chain-guard.js";
 
 async function writeFixturePackage(
   fixture: string,
@@ -31,6 +36,12 @@ async function writeFixturePackage(
     await writeFile(join(fixture, path), body ?? "export {};\n");
   }
 }
+
+const requiredPackageFiles = ["src", "roam", "README.md", "LICENSE"];
+const requiredPackageContents = () => [
+  ...allowedSourceModules.map((module) => ({ path: `src/${module}.ts` })),
+  ...allowedRoamFiles.map((file) => ({ path: `roam/${file}` })),
+];
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -119,8 +130,29 @@ describe("supply-chain guard", () => {
     expect([...allowedSourceModules].sort()).toEqual(shipped);
   });
 
-  it("accepts only the intentional source modules in the package", async () => {
+  it("authorizes exactly the Pi Roam plugin files the package ships", async () => {
+    const shipped = (await readdir(join(repoRoot, "roam"))).sort();
+
+    expect([...allowedRoamFiles].sort()).toEqual(shipped);
+  });
+
+  it("accepts only the intentional source modules and roam plugin files in the package", async () => {
     const fixture = await mkdtemp(join(tmpdir(), "pi-provider-litellm-allowed-"));
+
+    try {
+      await writeFixturePackage(fixture, requiredPackageFiles, requiredPackageContents());
+
+      const result = await checkSupplyChain(fixture);
+
+      expect(result.errors).toEqual([]);
+      expect(result.ok).toBe(true);
+    } finally {
+      await rm(fixture, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects a package missing required roam plugin files", async () => {
+    const fixture = await mkdtemp(join(tmpdir(), "pi-provider-litellm-noroam-"));
 
     try {
       await writeFixturePackage(
@@ -131,8 +163,8 @@ describe("supply-chain guard", () => {
 
       const result = await checkSupplyChain(fixture);
 
-      expect(result.errors).toEqual([]);
-      expect(result.ok).toBe(true);
+      expect(result.ok).toBe(false);
+      expect(result.errors).toContain("npm package: required published file roam/plugin.json is missing");
     } finally {
       await rm(fixture, { recursive: true, force: true });
     }
@@ -195,11 +227,7 @@ describe("supply-chain guard", () => {
     const fixture = await mkdtemp(join(tmpdir(), "pi-provider-litellm-hook-"));
 
     try {
-      await writeFixturePackage(
-        fixture,
-        ["src", "README.md", "LICENSE"],
-        allowedSourceModules.map((module) => ({ path: `src/${module}.ts` })),
-      );
+      await writeFixturePackage(fixture, requiredPackageFiles, requiredPackageContents());
       const manifest = JSON.parse(await readFile(join(fixture, "package.json"), "utf8")) as Record<string, unknown>;
       manifest.scripts = { [hook]: "node inject.js" };
       await writeFile(join(fixture, "package.json"), JSON.stringify(manifest, null, 2));
@@ -219,11 +247,7 @@ describe("supply-chain guard", () => {
     const fixture = await mkdtemp(join(tmpdir(), "pi-provider-litellm-verify-"));
 
     try {
-      await writeFixturePackage(
-        fixture,
-        ["src", "README.md", "LICENSE"],
-        allowedSourceModules.map((module) => ({ path: `src/${module}.ts` })),
-      );
+      await writeFixturePackage(fixture, requiredPackageFiles, requiredPackageContents());
       const manifest = JSON.parse(await readFile(join(fixture, "package.json"), "utf8")) as Record<string, unknown>;
       manifest.scripts = { prepublishOnly: "npm run check" };
       await writeFile(join(fixture, "package.json"), JSON.stringify(manifest, null, 2));

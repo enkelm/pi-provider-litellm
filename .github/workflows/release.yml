@@ -42,6 +42,8 @@ jobs:
           test "$lockVersion" = "$packageVersion"
           pigVersion=$(node -p "require('./pig/package.json').version")
           test "$pigVersion" = "$packageVersion"
+          roamVersion=$(node -p "require('./roam/plugin.json').version")
+          test "$roamVersion" = "$packageVersion"
         env:
           GH_TOKEN: ${{ github.token }}
       - run: npm ci --ignore-scripts

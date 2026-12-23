@@ -1,0 +1,9 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "balcsida.litellm",
+  "version": "5.1.0",
+  "title": "LiteLLM",
+  "description": "LiteLLM proxy model provider with live model discovery, multi-protocol routing, image generation, and classifier support.",
+  "icon": "neurology",
+  "requires": ["pi.providers", "pi.secrets", "pi.auth"]
+}
