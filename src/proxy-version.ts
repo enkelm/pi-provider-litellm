@@ -50,11 +50,11 @@ export function proxyVersionAtLeast(version: ProxyVersion | undefined, floor: Pr
 export async function probeProxyVersion(
   base: string,
   apiKey: string,
-  options: Pick<DiscoveryOptions, "timeoutMs" | "signal" | "headers">,
+  options: Pick<DiscoveryOptions, "timeoutMs" | "signal" | "headers" | "fetch">,
 ): Promise<ProxyVersion | undefined> {
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   try {
-    const response = await fetch(`${base}${VERSION_PROBE_PATH}`, {
+    const response = await (options.fetch ?? fetch)(`${base}${VERSION_PROBE_PATH}`, {
       headers: { ...options.headers, Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
       signal: options.signal
         ? AbortSignal.any([options.signal, AbortSignal.timeout(timeoutMs)])
